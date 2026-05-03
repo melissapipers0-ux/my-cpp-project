@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Kobby's Vault — Ghana's smart savings tracker. Set goals, log deposits, watch your wealth grow."/>
+  <meta name="theme-color" content="#0D0B07"/>
+  <meta property="og:title" content="Kobby's Vault — Ghana's Savings Tracker"/>
+  <meta property="og:description" content="Set goals. Track deposits. Grow your wealth."/>
+  <title>Kobby's Vault 🏦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ░░ SPLASH ░░ -->
+<div id="splash">
+  <div class="splash-content">
+    <div class="splash-vault">🏦</div>
+    <h1 class="splash-title">Kobby's <em>Vault</em></h1>
+    <p class="splash-sub">Loading your savings sanctuary…</p>
+    <div class="splash-track"><div class="splash-bar"></div></div>
+  </div>
+  <div class="splash-flag">🇬🇭 Made for Ghana</div>
+</div>
+
+<!-- ░░ APP SHELL ░░ -->
+<div id="app" class="app-hidden">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sb-logo">
+      <span class="sb-icon">🏦</span>
+      <span class="sb-wordmark">Kobby's <strong>Vault</strong></span>
+    </div>
+    <nav class="sb-nav">
+      <button class="sb-link active" data-page="home" onclick="nav('home',this)">
+        <i class="ico">⌂</i><span>Home</span>
+      </button>
+      <button class="sb-link" data-page="goals" onclick="nav('goals',this)">
+        <i class="ico">◎</i><span>Goals</span>
+      </button>
+      <button class="sb-link" data-page="history" onclick="nav('history',this)">
+        <i class="ico">≡</i><span>History</span>
+      </button>
+      <button class="sb-link" data-page="reports" onclick="nav('reports',this)">
+        <i class="ico">▲</i><span>Reports</span>
+      </button>
+      <button class="sb-link" data-page="settings" onclick="nav('settings',this)">
+        <i class="ico">⚙</i><span>Settings</span>
+      </button>
+    </nav>
+    <div class="sb-balance">
+      <div class="sb-bal-label">Total Balance</div>
+      <div class="sb-bal-val" id="sb-bal">GH₵ 0.00</div>
+      <button class="sb-add-btn" onclick="openTxnModal()">+ Add Transaction</button>
+    </div>
+    <div class="sb-footer">Save smart. Live free. 🇬🇭</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div id="main-wrap">
+
+    <!-- TOP BAR (mobile) -->
+    <header id="topbar">
+      <button class="topbar-menu" onclick="toggleMobileMenu()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-logo">
+        <span>🏦</span>
+        <span>Kobby's <strong>Vault</strong></span>
+      </div>
+      <button class="topbar-fab" onclick="openTxnModal()">+</button>
+    </header>
+
+    <!-- MOBILE NAV OVERLAY -->
+    <div id="mobile-overlay" onclick="closeMobileMenu()"></div>
+    <nav id="mobile-nav">
+      <div class="mnav-logo">🏦 Kobby's <strong>Vault</strong></div>
+      <button class="mnav-link active" data-page="home" onclick="nav('home',this);closeMobileMenu()"><i>⌂</i> Home</button>
+      <button class="mnav-link" data-page="goals" onclick="nav('goals',this);closeMobileMenu()"><i>◎</i> Goals</button>
+      <button class="mnav-link" data-page="history" onclick="nav('history',this);closeMobileMenu()"><i>≡</i> History</button>
+      <button class="mnav-link" data-page="reports" onclick="nav('reports',this);closeMobileMenu()"><i>▲</i> Reports</button>
+      <button class="mnav-link" data-page="settings" onclick="nav('settings',this);closeMobileMenu()"><i>⚙</i> Settings</button>
+      <div class="mnav-bal">
+        <div class="mnav-bal-label">Total Balance</div>
+        <div class="mnav-bal-val" id="mnav-bal">GH₵ 0.00</div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main id="main">
+
+      <!-- ══ HOME PAGE ══ -->
+      <section class="page active" id="page-home">
+        <div class="page-top">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-sub" id="greeting">Good day, saver! 👋</p>
+          </div>
+          <div class="date-pill" id="date-pill"></div>
+        </div>
+
+        <!-- BALANCE HERO -->
+        <div class="hero">
+          <div class="hero-decoration"></div>
+          <div class="hero-left">
+            <div class="hero-eyebrow">Total Vault Balance</div>
+            <div class="hero-amount">
+              <span class="hero-cur cur-sym">GH₵</span>
+              <span id="hero-num">0.00</span>
+            </div>
+            <div class="hero-goal-line" id="hero-goal-line">Add a goal to track your progress</div>
+            <div class="hero-progress-row">
+              <div class="hero-prog-track">
+                <div class="hero-prog-fill" id="hero-prog" style="width:0%"></div>
+              </div>
+              <span class="hero-pct" id="hero-pct">0%</span>
+            </div>
+          </div>
+          <div class="hero-right">
+            <button class="hero-cta dep" onclick="openTxnModal('deposit')">
+              <span class="cta-arrow">↓</span>
+              <span>Deposit</span>
+            </button>
+            <button class="hero-cta wd" onclick="openTxnModal('withdraw')">
+              <span class="cta-arrow">↑</span>
+              <span>Withdraw</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI ROW -->
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-icon dep-icon">↓</div>
+            <div>
+              <div class="kpi-label">Saved This Month</div>
+              <div class="kpi-val green" id="kpi-dep">+0.00</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon wd-icon">↑</div>
+            <div>
+              <div class="kpi-label">Withdrawn</div>
+              <div class="kpi-val red" id="kpi-wd">-0.00</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon goal-icon">◎</div>
+            <div>
+              <div class="kpi-label">Active Goals</div>
+              <div class="kpi-val" id="kpi-goals">0</div>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-icon win-icon">★</div>
+            <div>
+              <div class="kpi-label">Goals Hit</div>
+              <div class="kpi-val gold" id="kpi-won">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM GRID -->
+        <div class="home-grid">
+          <div class="home-col">
+            <div class="col-head">
+              <h2>Savings Goals</h2>
+              <button class="link-btn" onclick="nav('goals')">View all →</button>
+            </div>
+            <div id="home-goals-list"></div>
+            <button class="dashed-btn" onclick="openGoalModal()">+ New Goal</button>
+          </div>
+          <div class="home-col">
+            <div class="col-head">
+              <h2>Recent Activity</h2>
+              <button class="link-btn" onclick="nav('history')">View all →</button>
+            </div>
+            <div class="txn-feed" id="home-txns"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ GOALS PAGE ══ -->
+      <section class="page" id="page-goals">
+        <div class="page-top">
+          <div>
+            <h1 class="page-title">Savings Goals</h1>
+            <p class="page-sub">Track every dream, one cedi at a time</p>
+          </div>
+          <button class="action-btn" onclick="openGoalModal()">+ New Goal</button>
+        </div>
+        <div class="goals-mosaic" id="goals-mosaic"></div>
+      </section>
+
+      <!-- ══ HISTORY PAGE ══ -->
+      <section class="page" id="page-history">
+        <div class="page-top">
+          <div>
+            <h1 class="page-title">Transaction History</h1>
+            <p class="page-sub">Every cedi in, every cedi out</p>
+          </div>
+          <button class="action-btn" onclick="openTxnModal()">+ Add</button>
+        </div>
+        <div class="filter-chips">
+          <button class="chip active" data-f="all"      onclick="setFilter('all',this)">All</button>
+          <button class="chip"        data-f="deposit"  onclick="setFilter('deposit',this)">Deposits</button>
+          <button class="chip"        data-f="withdraw" onclick="setFilter('withdraw',this)">Withdrawals</button>
+        </div>
+        <div class="txn-table" id="hist-list"></div>
+      </section>
+
+      <!-- ══ REPORTS PAGE ══ -->
+      <section class="page" id="page-reports">
+        <div class="page-top">
+          <h1 class="page-title">Reports</h1>
+        </div>
+
+        <div class="report-kpi-row">
+          <div class="rk-card gold-card">
+            <div class="rk-label">Total Saved</div>
+            <div class="rk-val" id="rk-total">GH₵ 0.00</div>
+          </div>
+          <div class="rk-card">
+            <div class="rk-label">Total Transactions</div>
+            <div class="rk-val" id="rk-txns">0</div>
+          </div>
+          <div class="rk-card">
+            <div class="rk-label">Best Single Deposit</div>
+            <div class="rk-val" id="rk-best">GH₵ 0.00</div>
+          </div>
+          <div class="rk-card">
+            <div class="rk-label">Goals Completed</div>
+            <div class="rk-val gold" id="rk-done">0</div>
+          </div>
+        </div>
+
+        <div class="report-charts">
+          <div class="chart-panel">
+            <div class="chart-panel-title">Monthly Deposits — Last 6 Months</div>
+            <div class="bar-chart" id="bar-chart"></div>
+          </div>
+          <div class="chart-panel">
+            <div class="chart-panel-title">Savings by Goal</div>
+            <div id="goal-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ SETTINGS PAGE ══ -->
+      <section class="page" id="page-settings">
+        <div class="page-top">
+          <h1 class="page-title">Settings</h1>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-label">Preferences</div>
+          <div class="settings-list">
+            <div class="settings-item">
+              <div class="si-icon">💱</div>
+              <div class="si-info">
+                <div class="si-title">Currency</div>
+                <div class="si-sub">Default is Ghana Cedi (GH₵)</div>
+              </div>
+              <select class="si-control" id="cur-picker" onchange="changeCurrency(this.value)">
+                <option value="GH₵">GH₵ Ghana Cedi</option>
+                <option value="$">$ US Dollar</option>
+                <option value="€">€ Euro</option>
+                <option value="£">£ British Pound</option>
+                <option value="₦">₦ Nigerian Naira</option>
+                <option value="KSh">KSh Kenyan Shilling</option>
+                <option value="CFA">CFA Franc</option>
+              </select>
+            </div>
+            <div class="settings-item" onclick="toggleTheme()">
+              <div class="si-icon">🌓</div>
+              <div class="si-info">
+                <div class="si-title">Dark Mode</div>
+                <div class="si-sub">Toggle light / dark theme</div>
+              </div>
+              <div class="si-toggle" id="theme-toggle"></div>
+            </div>
+            <div class="settings-item" onclick="exportCSV()">
+              <div class="si-icon">📤</div>
+              <div class="si-info">
+                <div class="si-title">Export Data</div>
+                <div class="si-sub">Download all transactions as CSV</div>
+              </div>
+              <span class="si-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-label">Danger Zone</div>
+          <div class="settings-list">
+            <div class="settings-item danger" onclick="showConfirm()">
+              <div class="si-icon">🗑</div>
+              <div class="si-info">
+                <div class="si-title" style="color:var(--red)">Clear All Data</div>
+                <div class="si-sub">Permanently delete everything</div>
+              </div>
+              <span class="si-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-block">
+          <div class="about-seal">🏦</div>
+          <div class="about-name">Kobby's Vault</div>
+          <div class="about-ver">v2.0 · Built for Ghana 🇬🇭</div>
+          <div class="about-motto">"Save smart. Grow steady. Live free."</div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAV (mobile) -->
+    <nav id="bnav">
+      <button class="bn-item active" data-page="home" onclick="nav('home',this)">
+        <span class="bn-ico">⌂</span><span class="bn-lbl">Home</span>
+      </button>
+      <button class="bn-item" data-page="goals" onclick="nav('goals',this)">
+        <span class="bn-ico">◎</span><span class="bn-lbl">Goals</span>
+      </button>
+      <button class="bn-item" data-page="history" onclick="nav('history',this)">
+        <span class="bn-ico">≡</span><span class="bn-lbl">History</span>
+      </button>
+      <button class="bn-item" data-page="reports" onclick="nav('reports',this)">
+        <span class="bn-ico">▲</span><span class="bn-lbl">Reports</span>
+      </button>
+      <button class="bn-item" data-page="settings" onclick="nav('settings',this)">
+        <span class="bn-ico">⚙</span><span class="bn-lbl">Settings</span>
+      </button>
+    </nav>
+
+  </div><!-- /main-wrap -->
+</div><!-- /app -->
+
+<!-- ░░ MODAL: NEW GOAL ░░ -->
+<div class="modal-bg" id="goal-modal-bg" onclick="closeGoalModal()">
+  <div class="modal" onclick="e=>e.stopPropagation()">
+    <div class="modal-grip"></div>
+    <h3 class="modal-title">New Savings Goal</h3>
+    <label class="field-lbl">Goal Name</label>
+    <input class="field" id="f-gname" placeholder="e.g. New Phone, Vacation, Car…"/>
+    <label class="field-lbl">Target Amount (<span class="cur-sym">GH₵</span>)</label>
+    <input class="field" id="f-gtarget" type="number" min="1" placeholder="0.00"/>
+    <label class="field-lbl">Icon</label>
+    <div class="emoji-grid" id="emoji-grid"></div>
+    <div class="modal-actions">
+      <button class="m-cancel" onclick="closeGoalModal()">Cancel</button>
+      <button class="m-save" onclick="saveGoal()">Create Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ MODAL: TRANSACTION ░░ -->
+<div class="modal-bg" id="txn-modal-bg" onclick="closeTxnModal()">
+  <div class="modal" onclick="e=>e.stopPropagation()">
+    <div class="modal-grip"></div>
+    <h3 class="modal-title">Add Transaction</h3>
+    <div class="type-row">
+      <button class="type-pill active" id="pill-dep" onclick="setType('deposit')">💰 Deposit</button>
+      <button class="type-pill"        id="pill-wd"  onclick="setType('withdraw')">💸 Withdraw</button>
+    </div>
+    <label class="field-lbl">Amount (<span class="cur-sym">GH₵</span>)</label>
+    <input class="field" id="f-amount" type="number" min="0.01" step="0.01" placeholder="0.00"/>
+    <label class="field-lbl">Note <span class="opt-lbl">(optional)</span></label>
+    <input class="field" id="f-note" placeholder="e.g. Monthly savings, school fees…"/>
+    <label class="field-lbl">Link to Goal <span class="opt-lbl">(optional)</span></label>
+    <select class="field" id="f-goal"><option value="">— General savings —</option></select>
+    <div class="modal-actions">
+      <button class="m-cancel" onclick="closeTxnModal()">Cancel</button>
+      <button class="m-save" onclick="saveTxn()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ CONFIRM DIALOG ░░ -->
+<div class="confirm-bg" id="confirm-bg">
+  <div class="confirm-box">
+    <div class="confirm-emoji">⚠️</div>
+    <h3>Clear All Data?</h3>
+    <p>This permanently deletes all goals, transactions, and your balance. This cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="m-cancel" onclick="hideConfirm()">Cancel</button>
+      <button class="m-danger" onclick="clearData()">Yes, Delete All</button>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ TOAST ░░ -->
+<div id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
